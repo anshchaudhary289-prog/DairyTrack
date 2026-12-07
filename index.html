@@ -588,10 +588,38 @@ function exportData(){
   document.getElementById("restoreTextBtn").style.display="block";
   toast("⬇ Backup taiyaar hai — file download ho gayi hogi; nahi hui to neeche dikh raha text copy kar lo");
 }
+/* Backup restore karne se pehle uski shape jaancho — aadha-adhura backup
+   (jaise bina rates wala grahak) state me ghus gaya to rateFor/render crash
+   karega aur chalu hisab bhi khulna band ho jayega. App ka apna export
+   hamesha ye shape deta hai, isliye sahi backup kabhi reject nahi hoga. */
+function validBackup(s){
+  if(!s || typeof s!=="object" || Array.isArray(s)) return false;
+  if(!Array.isArray(s.customers)) return false;
+  if(!s.entries || typeof s.entries!=="object" || Array.isArray(s.entries)) return false;
+  if(s.adj!==undefined && (typeof s.adj!=="object" || Array.isArray(s.adj))) return false;
+  for(var i=0;i<s.customers.length;i++){
+    var c=s.customers[i];
+    if(!c || typeof c.id!=="string" || !c.id || typeof c.name!=="string" || !c.name) return false;
+    if(c.rounds!=="m" && c.rounds!=="e" && c.rounds!=="both") return false;
+    if(!Array.isArray(c.rates) || c.rates.length===0) return false;
+    for(var j=0;j<c.rates.length;j++){
+      var r=c.rates[j];
+      if(!r || typeof r.from!=="string" || typeof r.rate!=="number" || !isFinite(r.rate) || r.rate<=0) return false;
+    }
+    if(typeof c.defM!=="number" || !isFinite(c.defM) || c.defM<0) return false;
+    if(typeof c.defE!=="number" || !isFinite(c.defE) || c.defE<0) return false;
+  }
+  var days=Object.keys(s.entries);
+  for(var k=0;k<days.length;k++){
+    var day=s.entries[days[k]];
+    if(!day || typeof day!=="object" || Array.isArray(day)) return false;
+  }
+  return true;
+}
 function importFromText(){
   var txt=document.getElementById("backupBox").value.trim();
   if(!txt){ toast("⚠ Pehle backup wala text is dabbe me chipkao"); return; }
-  try{ var s=JSON.parse(txt); if(!s.customers||!s.entries) throw new Error("bad");
+  try{ var s=JSON.parse(txt); if(!validBackup(s)) throw new Error("bad");
     state=s; persist(); go("customers"); toast("✔ Text se hisab wapas aa gaya");
   }catch(e){ toast("⚠ Ye sahi backup text nahi lagta"); }
 }
@@ -599,7 +627,7 @@ function importData(inp){
   var f=inp.files&&inp.files[0]; if(!f) return;
   var rd=new FileReader();
   rd.onload=function(){
-    try{ var s=JSON.parse(rd.result); if(!s.customers||!s.entries) throw new Error("bad");
+    try{ var s=JSON.parse(rd.result); if(!validBackup(s)) throw new Error("bad");
       state=s; persist(); go("customers"); toast("✔ Backup se hisab wapas aa gaya");
     }catch(e){ toast("⚠ Ye file sahi backup nahi lagti"); }
   };
