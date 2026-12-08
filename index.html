@@ -118,6 +118,7 @@
   .bigbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
   .bigbtn.primary:active{box-shadow:0 1px 0 var(--green-dark)}
   .savebtn:active,.addbtn:active{transform:translateY(1px)}
+  body.grahak #backBtn{display:none !important}
   .chip.kam.sel{background:#b45309;border-color:#92400e;color:#ffffff}
   .chip.nahi.sel{background:var(--red);border-color:#7f1d1d;color:#ffffff}
   .chip.quality.sel{background:#c2410c;border-color:#7c2d12;color:#ffffff}
@@ -134,7 +135,7 @@
       <div style="font-size:.75rem;color:#e7f6ec;margin-top:4px">🔒 Data isi browser me save hota hai</div>
       <div class="sub" id="hdrSub">Bhains ka doodh • Litre me hisab</div>
     </div>
-    <div class="demotag">v5</div>
+    <div class="demotag">v6</div>
   </div>
 </header>
 
@@ -176,6 +177,7 @@
       <button class="smallbtn" onclick="go('customers')">👥 Grahak + Rate + Backup</button>
       <button class="smallbtn" id="installBtn" style="display:none" onclick="installApp()">📲 Install Karo</button>
     </div>
+    <button class="ghostbtn" onclick="setMode('grahak')">👤 Grahak Interface Dekho — jo doodh leta hai, use sirf uska apna hisab dikhega</button>
 
     <div class="note">📌 <b>v3 me do nayi baatein:</b> (1) Har grahak <b>sirf subah, sirf shaam, ya dono</b> — jaisa wo leta hai, waisa hi list me aayega. (2) <b>Har grahak ka rate alag</b> ho sakta hai — bargain wala 78/79 bhi chalega, aur rate badlo to kis date se, wo bhi note rahega. (3) <b>Roz Ka Doodh Check</b> — kis din doodh pura mila, kis din kam ya quality kharab, sabka record rehta hai aur mahine ke hisab se milan bhi ho jata hai. (4) <b>Grahak Mode</b> — grahak khud apna hisab dekh sakta hai, isliye vivaad kam hote hain.</div>
   </section>
@@ -183,7 +185,7 @@
   <!-- GRAHAK MODE -->
   <section class="screen" id="scr-custview">
     <div class="sectsub" style="margin-top:14px">Ye screen <b>grahak ke liye</b> hai — grahak apna naam chune, use sirf <b>apna</b> hisab dikhega: roz kitna doodh aaya, mahine ka kul, aur kitna baaki hai. Aaj ka haal (pura / kam / nahi / quality) grahak yahi se note karega.</div>
-    <select class="custsel" id="cvCustSel" onchange="renderCustView()"></select>
+    <select class="custsel" id="cvCustSel" onchange="cvPick()"></select>
     <div id="cvHead"></div>
     <div class="secttl">🥛 Aaj Ka Haal</div>
     <div id="cvToday"></div>
@@ -194,6 +196,7 @@
     </div>
     <div id="cvDays"></div>
     <div id="cvTotals"></div>
+    <button class="ghostbtn" onclick="setMode('owner')" style="margin-top:14px">🧑‍🌾 Dairy Wala Mode (Owner)</button>
   </section>
 
   <!-- CHECK -->
@@ -308,6 +311,8 @@
 "use strict";
 var LS_KEY = "doodhHisabV3";
 var state = null;
+var appMode = "owner";
+try{ appMode = localStorage.getItem("dtMode") || "owner"; }catch(e){}
 var curRound = "m";
 var formRound = "m";
 
@@ -382,6 +387,7 @@ function activeCusts(){ return state.customers.filter(function(c){ return c.acti
 /* ---------- Navigation ---------- */
 var TITLES={home:"Bhains ka doodh • Litre me hisab",entry:"Sirf usi time ke grahak dikhenge",month:"Har grahak apne rate par","customers":"Grahak, rate aur backup",parcha:"Date-wise parchi, WhatsApp par",check:"Roz ka record — mila, kam mila, ya quality",custview:"Grahak apna hisab khud dekhe"};
 function go(scr){
+  if(appMode==="grahak" && scr==="home") scr="custview";
   ["home","entry","month","parcha","customers","check","custview"].forEach(function(s){ document.getElementById("scr-"+s).classList.toggle("on", s===scr); });
   document.getElementById("backBtn").classList.toggle("show", scr!=="home");
   document.getElementById("hdrSub").textContent=TITLES[scr]||"";
@@ -793,6 +799,20 @@ function renderCheckSummary(){
   box.innerHTML=h;
 }
 
+/* ---------- Interface Mode: Dairy Wala / Grahak ---------- */
+function setMode(m){
+  appMode=m;
+  try{ localStorage.setItem("dtMode",m); }catch(e){}
+  document.body.classList.toggle("grahak", m==="grahak");
+  if(m==="grahak"){ go("custview"); toast("👤 Grahak interface — sirf apna hisab dikhega"); }
+  else{ go("home"); toast("🧑‍🌾 Dairy wala interface"); }
+}
+function cvPick(){
+  var sel=document.getElementById("cvCustSel");
+  if(sel){ try{ localStorage.setItem("dtGrahakId", sel.value); }catch(e){} }
+  renderCustView();
+}
+
 /* ---------- Grahak Mode (grahak apna hisab khud dekhe) ---------- */
 function cvCust(){ var sel=document.getElementById("cvCustSel"); return sel?findCust(sel.value):null; }
 var CV_BADGE={pura:{t:"✅ Pura",bg:"#dcfce7",fg:"#14532d"},kam:{t:"📉 Kam",bg:"#fef3c7",fg:"#92400e"},nahi:{t:"❌ Nahi mila",bg:"#fee2e2",fg:"#7f1d1d"},quality:{t:"⚠ Quality",bg:"#ffedd5",fg:"#7c2d12"}};
@@ -814,6 +834,7 @@ function cvSetField(field,v){
 function renderCustView(){
   var sel=document.getElementById("cvCustSel"); if(!sel) return;
   var prev=sel.value;
+  if(!prev){ try{ prev=localStorage.getItem("dtGrahakId")||""; }catch(e){} }
   sel.innerHTML=state.customers.map(function(c){ return '<option value="'+c.id+'">'+esc(c.name)+(c.active?"":" (Band)")+'</option>'; }).join("");
   if(prev && findCust(prev)) sel.value=prev;
   var mEl=document.getElementById("cvMonth"); if(mEl && !mEl.value) mEl.value=monthStr();
@@ -901,7 +922,8 @@ document.getElementById("checkMonth").value=monthStr();
 document.getElementById("cSince").value=todayStr();
 document.getElementById("cRateFrom").value=todayStr();
 setFormRound("m");
-renderHome();
+if(appMode==="grahak"){ document.body.classList.add("grahak"); go("custview"); }
+else{ renderHome(); }
 </script>
 </body>
 </html>
