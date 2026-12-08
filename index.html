@@ -119,6 +119,11 @@
   .bigbtn.primary:active{box-shadow:0 1px 0 var(--green-dark)}
   .savebtn:active,.addbtn:active{transform:translateY(1px)}
   body.grahak #backBtn{display:none !important}
+  .rolecard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:2px solid #bbf7d0;border-radius:16px;padding:18px 16px;margin-top:12px;cursor:pointer;box-shadow:0 2px 8px rgba(20,83,45,.08);font-family:inherit}
+  .rolecard:active{transform:scale(.98)}
+  .roleic{font-size:2rem}
+  .roletx b{display:block;font-size:1.05rem;color:#14532d}
+  .roletx small{color:#6b7280;font-size:.8rem}
   .chip.kam.sel{background:#b45309;border-color:#92400e;color:#ffffff}
   .chip.nahi.sel{background:var(--red);border-color:#7f1d1d;color:#ffffff}
   .chip.quality.sel{background:#c2410c;border-color:#7c2d12;color:#ffffff}
@@ -135,14 +140,30 @@
       <div style="font-size:.75rem;color:#e7f6ec;margin-top:4px">🔒 Data isi browser me save hota hai</div>
       <div class="sub" id="hdrSub">Bhains ka doodh • Litre me hisab</div>
     </div>
-    <div class="demotag">v6</div>
+    <div class="demotag">v7</div>
   </div>
 </header>
 
 <div class="wrap">
 
   <!-- HOME -->
-  <section class="screen on" id="scr-home">
+  <section class="screen" id="scr-start">
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:14px;padding:16px;text-align:center">
+      <div style="font-size:2.2rem">🥛</div>
+      <h3 style="margin:6px 0 2px">Aap kaun hai?</h3>
+      <p class="hint" style="margin:0">Apna interface chune — har kisi ko sirf usi ka kaam dikhega.</p>
+    </div>
+    <button class="rolecard" onclick="chooseRole('grahak')">
+      <span class="roleic">👤</span>
+      <span class="roletx"><b>Main Grahak Hu</b><small>Main doodh leta hu — mujhe sirf apna hisab dekhna hai</small></span>
+    </button>
+    <button class="rolecard" onclick="chooseRole('owner')">
+      <span class="roleic">🧑‍🌾</span>
+      <span class="roletx"><b>Main Dairy Wala Hu</b><small>Main doodh bechta hu — sab grahakon ka hisab mere paas hai</small></span>
+    </button>
+  </section>
+
+  <section class="screen" id="scr-home">
     <div id="storageWarn">⚠ <b>Note:</b> tum abhi is file ko ek chhote preview panel me dekh rahe ho — is panel me browser data save karne se rokta hai, isliye kuch button (khaas kar Delete / Backup) yahan kaam nahi karenge aur data bhi save nahi hoga. File ko <b>seedha Chrome me kholo</b> — wahan sab kuch chalega aur hisab save bhi hoga.</div>
     <div class="stats">
       <div class="stat"><div class="v" id="statToday">–</div><div class="l">Aaj ka doodh (subah + shaam)</div></div>
@@ -385,11 +406,11 @@ function findCust(id){ for(var i=0;i<state.customers.length;i++) if(state.custom
 function activeCusts(){ return state.customers.filter(function(c){ return c.active; }); }
 
 /* ---------- Navigation ---------- */
-var TITLES={home:"Bhains ka doodh • Litre me hisab",entry:"Sirf usi time ke grahak dikhenge",month:"Har grahak apne rate par","customers":"Grahak, rate aur backup",parcha:"Date-wise parchi, WhatsApp par",check:"Roz ka record — mila, kam mila, ya quality",custview:"Grahak apna hisab khud dekhe"};
+var TITLES={home:"Bhains ka doodh • Litre me hisab",entry:"Sirf usi time ke grahak dikhenge",month:"Har grahak apne rate par","customers":"Grahak, rate aur backup",parcha:"Date-wise parchi, WhatsApp par",check:"Roz ka record — mila, kam mila, ya quality",custview:"Grahak apna hisab khud dekhe",start:"Pehle batao — aap grahak hai ya dairy wale"};
 function go(scr){
   if(appMode==="grahak" && scr==="home") scr="custview";
-  ["home","entry","month","parcha","customers","check","custview"].forEach(function(s){ document.getElementById("scr-"+s).classList.toggle("on", s===scr); });
-  document.getElementById("backBtn").classList.toggle("show", scr!=="home");
+  ["start","home","entry","month","parcha","customers","check","custview"].forEach(function(s){ document.getElementById("scr-"+s).classList.toggle("on", s===scr); });
+  document.getElementById("backBtn").classList.toggle("show", scr!=="home" && scr!=="start");
   document.getElementById("hdrSub").textContent=TITLES[scr]||"";
   window.scrollTo(0,0);
   if(scr==="home") renderHome();
@@ -807,6 +828,7 @@ function setMode(m){
   if(m==="grahak"){ go("custview"); toast("👤 Grahak interface — sirf apna hisab dikhega"); }
   else{ go("home"); toast("🧑‍🌾 Dairy wala interface"); }
 }
+function chooseRole(r){ setMode(r); }
 function cvPick(){
   var sel=document.getElementById("cvCustSel");
   if(sel){ try{ localStorage.setItem("dtGrahakId", sel.value); }catch(e){} }
@@ -922,8 +944,9 @@ document.getElementById("checkMonth").value=monthStr();
 document.getElementById("cSince").value=todayStr();
 document.getElementById("cRateFrom").value=todayStr();
 setFormRound("m");
-if(appMode==="grahak"){ document.body.classList.add("grahak"); go("custview"); }
-else{ renderHome(); }
+document.body.classList.toggle("grahak", appMode==="grahak");
+renderHome();
+go("start");
 </script>
 </body>
 </html>
