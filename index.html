@@ -134,7 +134,7 @@
       <div style="font-size:.75rem;color:#e7f6ec;margin-top:4px">🔒 Data isi browser me save hota hai</div>
       <div class="sub" id="hdrSub">Bhains ka doodh • Litre me hisab</div>
     </div>
-    <div class="demotag">v4</div>
+    <div class="demotag">v5</div>
   </div>
 </header>
 
@@ -167,13 +167,33 @@
       <span class="ico">✅</span>
       <span class="txt"><span class="t">4. Roz Ka Doodh Check</span><span class="d">Kis din doodh pura mila, kis din kam, kis din nahi mila ya quality kharab thi — roz ka record, hisab se milan ke saath.</span></span>
     </button>
+    <button class="bigbtn" onclick="go('custview')">
+      <span class="ico">👤</span>
+      <span class="txt"><span class="t">5. Grahak Mode</span><span class="d">Grahak apna naam chun kar sirf apna hisab dekhe — roz ka doodh, mahine ka kul aur kitna baaki; aaj ka haal wahi se note kare.</span></span>
+    </button>
 
     <div class="smallrow">
       <button class="smallbtn" onclick="go('customers')">👥 Grahak + Rate + Backup</button>
       <button class="smallbtn" id="installBtn" style="display:none" onclick="installApp()">📲 Install Karo</button>
     </div>
 
-    <div class="note">📌 <b>v3 me do nayi baatein:</b> (1) Har grahak <b>sirf subah, sirf shaam, ya dono</b> — jaisa wo leta hai, waisa hi list me aayega. (2) <b>Har grahak ka rate alag</b> ho sakta hai — bargain wala 78/79 bhi chalega, aur rate badlo to kis date se, wo bhi note rahega. (3) <b>Roz Ka Doodh Check</b> — kis din doodh pura mila, kis din kam ya quality kharab, sabka record rehta hai aur mahine ke hisab se milan bhi ho jata hai.</div>
+    <div class="note">📌 <b>v3 me do nayi baatein:</b> (1) Har grahak <b>sirf subah, sirf shaam, ya dono</b> — jaisa wo leta hai, waisa hi list me aayega. (2) <b>Har grahak ka rate alag</b> ho sakta hai — bargain wala 78/79 bhi chalega, aur rate badlo to kis date se, wo bhi note rahega. (3) <b>Roz Ka Doodh Check</b> — kis din doodh pura mila, kis din kam ya quality kharab, sabka record rehta hai aur mahine ke hisab se milan bhi ho jata hai. (4) <b>Grahak Mode</b> — grahak khud apna hisab dekh sakta hai, isliye vivaad kam hote hain.</div>
+  </section>
+
+  <!-- GRAHAK MODE -->
+  <section class="screen" id="scr-custview">
+    <div class="sectsub" style="margin-top:14px">Ye screen <b>grahak ke liye</b> hai — grahak apna naam chune, use sirf <b>apna</b> hisab dikhega: roz kitna doodh aaya, mahine ka kul, aur kitna baaki hai. Aaj ka haal (pura / kam / nahi / quality) grahak yahi se note karega.</div>
+    <select class="custsel" id="cvCustSel" onchange="renderCustView()"></select>
+    <div id="cvHead"></div>
+    <div class="secttl">🥛 Aaj Ka Haal</div>
+    <div id="cvToday"></div>
+    <div class="savebar"><button class="savebtn" onclick="saveCheck()">✔ Save Karo</button></div>
+    <div class="secttl">📅 Is Mahine Ka Mera Hisab</div>
+    <div class="datebar">
+      <input type="month" id="cvMonth" onchange="renderCustView()">
+    </div>
+    <div id="cvDays"></div>
+    <div id="cvTotals"></div>
   </section>
 
   <!-- CHECK -->
@@ -360,9 +380,9 @@ function findCust(id){ for(var i=0;i<state.customers.length;i++) if(state.custom
 function activeCusts(){ return state.customers.filter(function(c){ return c.active; }); }
 
 /* ---------- Navigation ---------- */
-var TITLES={home:"Bhains ka doodh • Litre me hisab",entry:"Sirf usi time ke grahak dikhenge",month:"Har grahak apne rate par","customers":"Grahak, rate aur backup",parcha:"Date-wise parchi, WhatsApp par",check:"Roz ka record — mila, kam mila, ya quality"};
+var TITLES={home:"Bhains ka doodh • Litre me hisab",entry:"Sirf usi time ke grahak dikhenge",month:"Har grahak apne rate par","customers":"Grahak, rate aur backup",parcha:"Date-wise parchi, WhatsApp par",check:"Roz ka record — mila, kam mila, ya quality",custview:"Grahak apna hisab khud dekhe"};
 function go(scr){
-  ["home","entry","month","parcha","customers","check"].forEach(function(s){ document.getElementById("scr-"+s).classList.toggle("on", s===scr); });
+  ["home","entry","month","parcha","customers","check","custview"].forEach(function(s){ document.getElementById("scr-"+s).classList.toggle("on", s===scr); });
   document.getElementById("backBtn").classList.toggle("show", scr!=="home");
   document.getElementById("hdrSub").textContent=TITLES[scr]||"";
   window.scrollTo(0,0);
@@ -372,6 +392,7 @@ function go(scr){
   if(scr==="parcha") renderParcha(true);
   if(scr==="customers") renderCustomers();
   if(scr==="check") renderCheck();
+  if(scr==="custview") renderCustView();
 }
 document.getElementById("backBtn").addEventListener("click",function(){ go("home"); });
 function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); },2200); }
@@ -770,6 +791,83 @@ function renderCheckSummary(){
     h+='<div class="note" style="margin-top:0">✔ Is mahine check aur hisab me koi farak nahi mila.</div>';
   }
   box.innerHTML=h;
+}
+
+/* ---------- Grahak Mode (grahak apna hisab khud dekhe) ---------- */
+function cvCust(){ var sel=document.getElementById("cvCustSel"); return sel?findCust(sel.value):null; }
+var CV_BADGE={pura:{t:"✅ Pura",bg:"#dcfce7",fg:"#14532d"},kam:{t:"📉 Kam",bg:"#fef3c7",fg:"#92400e"},nahi:{t:"❌ Nahi mila",bg:"#fee2e2",fg:"#7f1d1d"},quality:{t:"⚠ Quality",bg:"#ffedd5",fg:"#7c2d12"}};
+function cvSetStatus(st){
+  var c=cvCust(); if(!c) return;
+  var ds=todayStr(); var ch=getChecks(); if(!ch[ds]) ch[ds]={};
+  var cur=ch[ds][c.id]||{s:"",kam:0,note:""};
+  cur.s=(cur.s===st)?"":st;
+  ch[ds][c.id]=cur;
+  renderCvToday();
+}
+function cvSetField(field,v){
+  var c=cvCust(); if(!c) return;
+  var ds=todayStr(); var ch=getChecks(); if(!ch[ds]) ch[ds]={};
+  var cur=ch[ds][c.id]||{s:"",kam:0,note:""};
+  if(field==="kam") cur.kam=parseFloat(v)||0; else cur.note=v;
+  ch[ds][c.id]=cur;
+}
+function renderCustView(){
+  var sel=document.getElementById("cvCustSel"); if(!sel) return;
+  var prev=sel.value;
+  sel.innerHTML=state.customers.map(function(c){ return '<option value="'+c.id+'">'+esc(c.name)+(c.active?"":" (Band)")+'</option>'; }).join("");
+  if(prev && findCust(prev)) sel.value=prev;
+  var mEl=document.getElementById("cvMonth"); if(mEl && !mEl.value) mEl.value=monthStr();
+  var c=cvCust();
+  var head=document.getElementById("cvHead");
+  if(!c){
+    head.innerHTML='<div class="empty">Pehle grahak jodo.</div>';
+    document.getElementById("cvToday").innerHTML="";
+    document.getElementById("cvDays").innerHTML="";
+    document.getElementById("cvTotals").innerHTML="";
+    return;
+  }
+  head.innerHTML='<div class="card"><b style="font-size:1.1rem">'+esc(c.name)+'</b><br><span style="color:var(--muted);font-size:.86rem">Mera rate: '+fmtRs(curRate(c))+'/L • '+roundLabel(c)+' • Roz ka: '+fmtL(expectedQty(c))+'</span></div>';
+  renderCvToday();
+  renderCvDays();
+}
+function renderCvToday(){
+  var box=document.getElementById("cvToday"); if(!box) return;
+  var c=cvCust(); if(!c){ box.innerHTML=""; return; }
+  var ds=todayStr(); var chk=dayCheck(ds,c.id); var st=chk?chk.s:"";
+  var chips=["pura","kam","nahi","quality"].map(function(k){
+    return '<button class="chip '+k+(st===k?" sel":"")+'" onclick="cvSetStatus(\''+k+'\')">'+CHECK_META[k].label+'</button>';
+  }).join("");
+  var extra="";
+  if(st && st!=="pura"){
+    extra='<div class="qtyrow" style="flex-wrap:wrap">'
+      +(st==="kam" ? '<label>Kam kitna (L)</label><input type="number" step="0.25" min="0" value="'+(chk&&chk.kam?chk.kam:"")+'" placeholder="0.5" oninput="cvSetField(\'kam\',this.value)">' : "")
+      +'<label>Note</label><input type="text" value="'+(chk?esc(chk.note):"")+'" placeholder="Koi baat likhni ho to" oninput="cvSetField(\'note\',this.value)" style="flex:1;min-width:150px;width:auto;text-align:left">'
+      +'</div>';
+  }
+  box.innerHTML='<div class="crow"><div class="top"><span class="nm">'+dateLabel(ds)+'</span><span class="rt">Aaj ka doodh</span></div><div class="chips">'+chips+'</div>'+extra+'</div>';
+}
+function renderCvDays(){
+  var c=cvCust(); var daysBox=document.getElementById("cvDays"); var totBox=document.getElementById("cvTotals");
+  if(!c || !daysBox || !totBox) return;
+  var ym=(document.getElementById("cvMonth")||{}).value||monthStr();
+  var p=custMonth(ym,c);
+  var dateSet={};
+  Object.keys(state.entries).forEach(function(ds){ if(ds.indexOf(ym)===0) dateSet[ds]=1; });
+  Object.keys(getChecks()).forEach(function(ds){ if(ds.indexOf(ym)===0) dateSet[ds]=1; });
+  var dates=Object.keys(dateSet).sort();
+  var rows=dates.map(function(ds){
+    var q=dayQty(ds,c.id); var chk=dayCheck(ds,c.id);
+    if(!q.has && !chk) return "";
+    var parts=[];
+    if(q.has){ if(hasRound(c,"m")) parts.push("Subah "+fmtL(q.m)); if(hasRound(c,"e")) parts.push("Shaam "+fmtL(q.e)); }
+    var badge="";
+    if(chk && chk.s && CV_BADGE[chk.s]){ var b=CV_BADGE[chk.s]; badge=' <span style="background:'+b.bg+';color:'+b.fg+';border-radius:99px;padding:2px 9px;font-size:.75rem;font-weight:800">'+b.t+'</span>'; }
+    var note=(chk && chk.note) ? '<br><span style="color:var(--muted)">📝 '+esc(chk.note)+'</span>' : "";
+    return '<div class="mrow"><div class="top"><span class="nm">'+dateLabel(ds)+'</span><span class="amt">'+fmtL(q.tot)+'</span></div><div class="dt">'+(parts.length?parts.join(" • "):"Entry nahi")+badge+note+'</div></div>';
+  }).join("");
+  daysBox.innerHTML=rows||'<div class="empty">Is mahine abhi koi record nahi hai.</div>';
+  var a=getAdj(ym,c.id); var due=p.amt+(+a.prev||0)-(+a.paid||0);
+  totBox.innerHTML='<div class="grand">'+monthNameHindi(ym)+' ka hisab<br>Kul Doodh<b>'+fmtL(p.totL)+'</b><br>Kul Rakam<b>'+fmtRs(p.amt)+'</b><br>Pichla Baaki<b>'+fmtRs(+a.prev||0)+'</b><br>Jama Hua<b>'+fmtRs(+a.paid||0)+'</b><br>Ab Dena Hai<b>'+fmtRs(due)+'</b></div>';
 }
 
 /* ---------- PWA: install + offline ---------- */
