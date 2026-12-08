@@ -24,7 +24,7 @@
   button{font:inherit;cursor:pointer;border:none;background:none;color:var(--ink)}
   input,select{font:inherit;color:var(--ink);background:#ffffff}
   .wrap{max-width:560px;margin:0 auto;padding:0 14px}
-  header{background:var(--green);color:#ffffff;padding:14px 0 16px;box-shadow:0 2px 10px rgba(20,83,45,.25)}
+  header{background:linear-gradient(135deg,#16a34a 0%,var(--green) 55%,var(--green-dark) 100%);color:#ffffff;padding:14px 0 16px;box-shadow:0 2px 10px rgba(20,83,45,.25)}
   .hdr{display:flex;align-items:center;gap:10px}
   .backbtn{font-size:1.5rem;color:#ffffff;width:44px;height:44px;display:none;align-items:center;justify-content:center;border-radius:12px;background:rgba(255,255,255,.18)}
   .backbtn.show{display:flex}
@@ -32,10 +32,10 @@
   .hdr .sub{font-size:.82rem;color:#e7f6ec}
   .demotag{margin-left:auto;background:#facc15;color:#713f12;font-size:.68rem;font-weight:800;padding:4px 9px;border-radius:99px;letter-spacing:.4px;white-space:nowrap}
   .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
-  .stat{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+  .stat{background:var(--card);border:1.5px solid var(--line);border-top:4px solid var(--green);border-radius:16px;padding:12px 14px;box-shadow:0 2px 8px rgba(20,83,45,.07)}
   .stat .v{font-size:1.35rem;font-weight:800;color:var(--green-dark)}
   .stat .l{font-size:.78rem;color:var(--muted);margin-top:2px}
-  .bigbtn{display:flex;align-items:center;gap:16px;width:100%;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px 20px;margin-bottom:14px;text-align:left;box-shadow:0 3px 0 var(--line);color:var(--ink)}
+  .bigbtn{display:flex;align-items:center;gap:16px;transition:transform .08s ease, box-shadow .08s ease;width:100%;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:22px 20px;margin-bottom:14px;text-align:left;box-shadow:0 3px 0 var(--line);color:var(--ink)}
   .bigbtn .ico{font-size:2.5rem;line-height:1}
   .bigbtn .txt{display:block;flex:1;min-width:0}
   .bigbtn .t{display:block;font-size:1.3rem;font-weight:800;color:#111111}
@@ -115,6 +115,12 @@
   #backupBox{width:100%;min-height:110px;border:1.5px solid var(--line);border-radius:11px;padding:10px;font-size:.72rem;margin-top:10px;display:none;background:#fafaf9;color:#111111}
   #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);background:#1c1917;color:#ffffff;padding:13px 22px;border-radius:99px;font-weight:700;font-size:.92rem;opacity:0;transition:all .25s;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:92vw;text-align:center}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .bigbtn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+  .bigbtn.primary:active{box-shadow:0 1px 0 var(--green-dark)}
+  .savebtn:active,.addbtn:active{transform:translateY(1px)}
+  .chip.kam.sel{background:#b45309;border-color:#92400e;color:#ffffff}
+  .chip.nahi.sel{background:var(--red);border-color:#7f1d1d;color:#ffffff}
+  .chip.quality.sel{background:#c2410c;border-color:#7c2d12;color:#ffffff}
   .empty{background:#ffffff;border:1.5px dashed var(--line);border-radius:16px;padding:22px;text-align:center;color:var(--muted);line-height:1.6}
 </style>
 </head>
@@ -128,7 +134,7 @@
       <div style="font-size:.75rem;color:#e7f6ec;margin-top:4px">🔒 Data isi browser me save hota hai</div>
       <div class="sub" id="hdrSub">Bhains ka doodh • Litre me hisab</div>
     </div>
-    <div class="demotag">v3</div>
+    <div class="demotag">v4</div>
   </div>
 </header>
 
@@ -157,12 +163,35 @@
       <span class="txt"><span class="t">3. Parchi Bhejo</span><span class="d">Date-wise parchi — subah/shaam ke saath — seedha grahak ke WhatsApp par.</span></span>
     </button>
 
+    <button class="bigbtn" onclick="go('check')">
+      <span class="ico">✅</span>
+      <span class="txt"><span class="t">4. Roz Ka Doodh Check</span><span class="d">Kis din doodh pura mila, kis din kam, kis din nahi mila ya quality kharab thi — roz ka record, hisab se milan ke saath.</span></span>
+    </button>
+
     <div class="smallrow">
       <button class="smallbtn" onclick="go('customers')">👥 Grahak + Rate + Backup</button>
       <button class="smallbtn" id="installBtn" style="display:none" onclick="installApp()">📲 Install Karo</button>
     </div>
 
-    <div class="note">📌 <b>v3 me do nayi baatein:</b> (1) Har grahak <b>sirf subah, sirf shaam, ya dono</b> — jaisa wo leta hai, waisa hi list me aayega. (2) <b>Har grahak ka rate alag</b> ho sakta hai — bargain wala 78/79 bhi chalega, aur rate badlo to kis date se, wo bhi note rahega.</div>
+    <div class="note">📌 <b>v3 me do nayi baatein:</b> (1) Har grahak <b>sirf subah, sirf shaam, ya dono</b> — jaisa wo leta hai, waisa hi list me aayega. (2) <b>Har grahak ka rate alag</b> ho sakta hai — bargain wala 78/79 bhi chalega, aur rate badlo to kis date se, wo bhi note rahega. (3) <b>Roz Ka Doodh Check</b> — kis din doodh pura mila, kis din kam ya quality kharab, sabka record rehta hai aur mahine ke hisab se milan bhi ho jata hai.</div>
+  </section>
+
+  <!-- CHECK -->
+  <section class="screen" id="scr-check">
+    <div class="datebar">
+      <input type="date" id="checkDate" onchange="renderCheckList()">
+    </div>
+    <div class="sectsub">Har grahak ke saamne us din ka haal dabao — doodh pura mila, kam mila, nahi mila, ya quality kharab thi. Ye record mahine ke hisab se milan ke liye rahega.</div>
+    <div id="checkList"></div>
+    <div class="savebar"><button class="savebtn" onclick="saveCheck()">✔ Check Save Karo</button></div>
+
+    <div class="secttl">📅 Mahine Ka Check — Hisab Se Milan</div>
+    <div class="sectsub">Mahina aur grahak chuno — is mahine ke check ka saar, aur wo din jahan check aur hisab me farak hai.</div>
+    <div class="datebar">
+      <input type="month" id="checkMonth" onchange="renderCheckSummary()">
+    </div>
+    <select class="custsel" id="checkCustSel" onchange="renderCheckSummary()"></select>
+    <div id="checkSummary"></div>
   </section>
 
   <!-- ENTRY -->
@@ -308,7 +337,20 @@ function seed(){
     });
     entries[ds]=day;
   }
-  return {shopName:"Meri Dairy",stdRate:80,customers:customers,entries:entries,adj:{}};
+  var checks={};
+  for(var cb=3; cb>=1; cb--){
+    var cd=new Date(now.getFullYear(),now.getMonth(),now.getDate()-cb);
+    var cds=cd.getFullYear()+"-"+pad(cd.getMonth()+1)+"-"+pad(cd.getDate());
+    checks[cds]={c1:{s:"pura",kam:0,note:""}};
+  }
+  var cd2=new Date(now.getFullYear(),now.getMonth(),now.getDate()-2);
+  var cds2=cd2.getFullYear()+"-"+pad(cd2.getMonth()+1)+"-"+pad(cd2.getDate());
+  checks[cds2].c2={s:"kam",kam:0.5,note:"Aaj aadha hi aaya"};
+  checks[cds2].c4={s:"quality",kam:0,note:"Doodh patla tha"};
+  var cd3=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);
+  var cds3=cd3.getFullYear()+"-"+pad(cd3.getMonth()+1)+"-"+pad(cd3.getDate());
+  checks[cds3].c3={s:"nahi",kam:0,note:"Kal doodh aaya hi nahi"};
+  return {shopName:"Meri Dairy",stdRate:80,customers:customers,entries:entries,adj:{},checks:checks};
 }
 var storageOK=true;
 try{ localStorage.setItem("__dh_test","1"); localStorage.removeItem("__dh_test"); }catch(e){ storageOK=false; }
@@ -318,9 +360,9 @@ function findCust(id){ for(var i=0;i<state.customers.length;i++) if(state.custom
 function activeCusts(){ return state.customers.filter(function(c){ return c.active; }); }
 
 /* ---------- Navigation ---------- */
-var TITLES={home:"Bhains ka doodh • Litre me hisab",entry:"Sirf usi time ke grahak dikhenge",month:"Har grahak apne rate par","customers":"Grahak, rate aur backup",parcha:"Date-wise parchi, WhatsApp par"};
+var TITLES={home:"Bhains ka doodh • Litre me hisab",entry:"Sirf usi time ke grahak dikhenge",month:"Har grahak apne rate par","customers":"Grahak, rate aur backup",parcha:"Date-wise parchi, WhatsApp par",check:"Roz ka record — mila, kam mila, ya quality"};
 function go(scr){
-  ["home","entry","month","parcha","customers"].forEach(function(s){ document.getElementById("scr-"+s).classList.toggle("on", s===scr); });
+  ["home","entry","month","parcha","customers","check"].forEach(function(s){ document.getElementById("scr-"+s).classList.toggle("on", s===scr); });
   document.getElementById("backBtn").classList.toggle("show", scr!=="home");
   document.getElementById("hdrSub").textContent=TITLES[scr]||"";
   window.scrollTo(0,0);
@@ -329,6 +371,7 @@ function go(scr){
   if(scr==="month") renderMonth();
   if(scr==="parcha") renderParcha(true);
   if(scr==="customers") renderCustomers();
+  if(scr==="check") renderCheck();
 }
 document.getElementById("backBtn").addEventListener("click",function(){ go("home"); });
 function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); },2200); }
@@ -597,6 +640,7 @@ function validBackup(s){
   if(!Array.isArray(s.customers)) return false;
   if(!s.entries || typeof s.entries!=="object" || Array.isArray(s.entries)) return false;
   if(s.adj!==undefined && (typeof s.adj!=="object" || Array.isArray(s.adj))) return false;
+  if(s.checks!==undefined && (typeof s.checks!=="object" || Array.isArray(s.checks))) return false;
   for(var i=0;i<s.customers.length;i++){
     var c=s.customers[i];
     if(!c || typeof c.id!=="string" || !c.id || typeof c.name!=="string" || !c.name) return false;
@@ -641,8 +685,91 @@ function resetAll(){
     return;
   }
   if(storageOK){ try{ localStorage.removeItem(LS_KEY); }catch(e){} }
-  state={shopName:"Meri Dairy",stdRate:80,customers:[],entries:{},adj:{}};
+  state={shopName:"Meri Dairy",stdRate:80,customers:[],entries:{},adj:{},checks:{}};
   persist(); go("customers"); toast("Sab saaf — naye sirre se shuru karo");
+}
+
+/* ---------- Roz Ka Doodh Check ---------- */
+function getChecks(){ if(!state.checks || typeof state.checks!=="object" || Array.isArray(state.checks)) state.checks={}; return state.checks; }
+function dayCheck(ds,cid){ var d=getChecks()[ds]; return (d && d[cid]) ? d[cid] : null; }
+function expectedQty(c){ var q=0; if(hasRound(c,"m")) q+=+c.defM||0; if(hasRound(c,"e")) q+=+c.defE||0; return q; }
+var CHECK_META={pura:{label:"✅ Pura mila"},kam:{label:"📉 Kam mila"},nahi:{label:"❌ Nahi mila"},quality:{label:"⚠ Quality kharab"}};
+function setCheckStatus(cid,st){
+  var ds=document.getElementById("checkDate").value||todayStr();
+  var ch=getChecks(); if(!ch[ds]) ch[ds]={};
+  var cur=ch[ds][cid]||{s:"",kam:0,note:""};
+  cur.s=(cur.s===st)?"":st;
+  ch[ds][cid]=cur;
+  renderCheckList();
+}
+function setCheckField(cid,field,v){
+  var ds=document.getElementById("checkDate").value||todayStr();
+  var ch=getChecks(); if(!ch[ds]) ch[ds]={};
+  var cur=ch[ds][cid]||{s:"",kam:0,note:""};
+  if(field==="kam") cur.kam=parseFloat(v)||0; else cur.note=v;
+  ch[ds][cid]=cur;
+}
+function renderCheck(){
+  var dEl=document.getElementById("checkDate"); if(dEl && !dEl.value) dEl.value=todayStr();
+  var mEl=document.getElementById("checkMonth"); if(mEl && !mEl.value) mEl.value=monthStr();
+  var sel=document.getElementById("checkCustSel");
+  if(sel){
+    var prev=sel.value;
+    sel.innerHTML=state.customers.map(function(c){ return '<option value="'+c.id+'">'+esc(c.name)+(c.active?"":" (Band)")+'</option>'; }).join("");
+    if(prev && findCust(prev)) sel.value=prev;
+  }
+  renderCheckList();
+  renderCheckSummary();
+}
+function renderCheckList(){
+  var list=document.getElementById("checkList"); if(!list) return;
+  var ds=document.getElementById("checkDate").value||todayStr();
+  var cs=activeCusts();
+  if(!cs.length){ list.innerHTML='<div class="empty">Koi chalu grahak nahi hai.<br>Pehle Grahak wali screen se grahak jodo.</div>'; return; }
+  list.innerHTML=cs.map(function(c){
+    var chk=dayCheck(ds,c.id); var st=chk?chk.s:"";
+    var chips=["pura","kam","nahi","quality"].map(function(k){
+      return '<button class="chip '+k+(st===k?" sel":"")+'" onclick="setCheckStatus(\''+c.id+'\',\''+k+'\')">'+CHECK_META[k].label+'</button>';
+    }).join("");
+    var extra="";
+    if(st && st!=="pura"){
+      extra='<div class="qtyrow" style="flex-wrap:wrap">'
+        +(st==="kam" ? '<label>Kam kitna (L)</label><input type="number" step="0.25" min="0" value="'+(chk&&chk.kam?chk.kam:"")+'" placeholder="0.5" oninput="setCheckField(\''+c.id+'\',\'kam\',this.value)">' : "")
+        +'<label>Note</label><input type="text" value="'+(chk?esc(chk.note):"")+'" placeholder="Koi baat likhni ho to" oninput="setCheckField(\''+c.id+'\',\'note\',this.value)" style="flex:1;min-width:150px;width:auto;text-align:left">'
+        +'</div>';
+    }
+    return '<div class="crow"><div class="top"><span class="nm">'+esc(c.name)+'</span><span class="rt">Roz ka: '+fmtL(expectedQty(c))+'<br>'+roundLabel(c)+'</span></div><div class="chips">'+chips+'</div>'+extra+'</div>';
+  }).join("");
+}
+function saveCheck(){ persist(); toast("✔ Check save ho gaya"); go("home"); }
+function renderCheckSummary(){
+  var box=document.getElementById("checkSummary"); if(!box) return;
+  var ym=(document.getElementById("checkMonth")||{}).value||monthStr();
+  var sel=document.getElementById("checkCustSel");
+  var cid=sel?sel.value:"";
+  var c=cid?findCust(cid):null;
+  if(!c){ box.innerHTML=""; return; }
+  var counts={pura:0,kam:0,nahi:0,quality:0}, kamTot=0, farak=[];
+  Object.keys(getChecks()).forEach(function(ds){
+    if(ds.indexOf(ym)!==0) return;
+    var chk=dayCheck(ds,cid); if(!chk || !chk.s) return;
+    if(counts[chk.s]!==undefined) counts[chk.s]++;
+    if(chk.s==="kam") kamTot+=+chk.kam||0;
+    var q=dayQty(ds,cid);
+    if(chk.s==="nahi" && q.tot>0) farak.push(dateLabel(ds)+" — check me 'Nahi mila', par hisab me "+fmtL(q.tot)+" likha hai");
+    if(chk.s==="pura" && q.has && q.tot===0) farak.push(dateLabel(ds)+" — check me 'Pura mila', par hisab me 0 L hai");
+  });
+  var h='<div class="card"><b>'+esc(c.name)+'</b> — '+monthNameHindi(ym)+'<br>'
+    +'✅ Pura mila: <b>'+counts.pura+' din</b><br>'
+    +'📉 Kam mila: <b>'+counts.kam+' din</b>'+(kamTot?' (kul '+fmtL(kamTot)+' kam)':'')+'<br>'
+    +'❌ Nahi mila: <b>'+counts.nahi+' din</b><br>'
+    +'⚠ Quality kharab: <b>'+counts.quality+' din</b></div>';
+  if(farak.length){
+    h+='<div class="secttl" style="color:var(--red)">⚠ Farak Wale Din</div>'+farak.map(function(f){ return '<div class="mrow"><div class="dt" style="margin:0">'+esc(f)+'</div></div>'; }).join("");
+  }else{
+    h+='<div class="note" style="margin-top:0">✔ Is mahine check aur hisab me koi farak nahi mila.</div>';
+  }
+  box.innerHTML=h;
 }
 
 /* ---------- PWA: install + offline ---------- */
@@ -671,6 +798,8 @@ load();
 document.getElementById("entryDate").value=todayStr();
 document.getElementById("monthPick").value=monthStr();
 document.getElementById("parchaMonth").value=monthStr();
+document.getElementById("checkDate").value=todayStr();
+document.getElementById("checkMonth").value=monthStr();
 document.getElementById("cSince").value=todayStr();
 document.getElementById("cRateFrom").value=todayStr();
 setFormRound("m");
