@@ -4,6 +4,8 @@ Apni bhains ke doodh ki bikri ka hisab-kitab rakhne ke liye ek chhota sa **PWA (
 
 ## Kya-kya hota hai isme
 
+- **Do interface — app khulte hi chunav.** Pehli screen par do bade option: **Main Grahak Hu** (sirf apna hisab dekhne ke liye) ya **Main Dairy Wala Hu** (sab grahakon ka hisab) — chunne par seedha usi ka interface khulta hai, aur mode baad me bhi badal sakte ho.
+- **Roz ka check record** — har din doodh mila, kam mila, ya quality kaisi thi, ye bhi note kar sakte ho.
 - **Roz ki entry — Subah / Shaam alag-alag.** Har grahak sirf usi time ki list me dikhta hai jis time wo doodh leta hai (Sirf Subah / Sirf Shaam / Dono).
 - **Har grahak ka apna rate.** Aam rate ₹80/L hai, lekin jisne bargain kiya uska ₹79 ya ₹78 — rate har grahak ke saath uski date ke hisaab se save hota hai, taaki rate badalne par purane mahine ka hisab na bigde.
 - **Mahine ka hisab ek tap me** — kul litre × usi grahak ka rate + pichla baaki − jama = kul dena hai.
