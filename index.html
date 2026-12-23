@@ -532,7 +532,7 @@ function renderMonth(){
   document.getElementById("monthList").innerHTML=html;
   document.getElementById("grandBox").innerHTML="Kul doodh <b>"+fmtL(gL)+"</b><br>Kul bikri <b>"+fmtRs(gRs)+"</b><br>Jama hua <b>"+fmtRs(gPaid)+"</b><br>Abhi lena hai <b>"+fmtRs(gDue)+"</b>";
 }
-function setAdj(ym,cid,field,v){ var a=getAdj(ym,cid); a[field]=parseFloat(v)||0; persist(); renderMonth(); }
+function setAdj(ym,cid,field,v){ var a=getAdj(ym,cid); var n=parseFloat(v); a[field]=(isNaN(n)||n<0)?0:n; persist(); renderMonth(); }
 
 /* ---------- Parcha ---------- */
 function buildParcha(cid,ym){
@@ -612,8 +612,8 @@ function saveCustomer(){
   var name=document.getElementById("cName").value.trim();
   if(!name){ toast("⚠ Pehle grahak ka naam likho"); return; }
   var phone=document.getElementById("cPhone").value.trim();
-  var dm=parseFloat(document.getElementById("cDefM").value); if(isNaN(dm)) dm=0;
-  var de=parseFloat(document.getElementById("cDefE").value); if(isNaN(de)) de=0;
+  var dm=parseFloat(document.getElementById("cDefM").value); if(isNaN(dm)||dm<0) dm=0;
+  var de=parseFloat(document.getElementById("cDefE").value); if(isNaN(de)||de<0) de=0;
   if(formRound==="m") de=0;
   if(formRound==="e") dm=0;
   var rate=parseFloat(document.getElementById("cRate").value); if(isNaN(rate)||rate<=0) rate=state.stdRate||80;
@@ -754,7 +754,7 @@ function setCheckField(cid,field,v){
   var ds=document.getElementById("checkDate").value||todayStr();
   var ch=getChecks(); if(!ch[ds]) ch[ds]={};
   var cur=ch[ds][cid]||{s:"",kam:0,note:""};
-  if(field==="kam") cur.kam=parseFloat(v)||0; else cur.note=v;
+  if(field==="kam"){ var kn=parseFloat(v); cur.kam=(isNaN(kn)||kn<0)?0:kn; } else cur.note=v;
   ch[ds][cid]=cur;
 }
 function renderCheck(){
@@ -850,7 +850,7 @@ function cvSetField(field,v){
   var c=cvCust(); if(!c) return;
   var ds=todayStr(); var ch=getChecks(); if(!ch[ds]) ch[ds]={};
   var cur=ch[ds][c.id]||{s:"",kam:0,note:""};
-  if(field==="kam") cur.kam=parseFloat(v)||0; else cur.note=v;
+  if(field==="kam"){ var kn=parseFloat(v); cur.kam=(isNaN(kn)||kn<0)?0:kn; } else cur.note=v;
   ch[ds][c.id]=cur;
 }
 function renderCustView(){
