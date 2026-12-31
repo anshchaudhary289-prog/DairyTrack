@@ -400,7 +400,14 @@ function seed(){
 }
 var storageOK=true;
 try{ localStorage.setItem("__dh_test","1"); localStorage.removeItem("__dh_test"); }catch(e){ storageOK=false; }
-function load(){ if(storageOK){ try{ var raw=localStorage.getItem(LS_KEY); if(raw){ state=JSON.parse(raw); return; } }catch(e){ /* kharab save hua hisab: seed se overwrite karne se pehle uska backup rakho, taaki purana hisab chupchaap na mite */ try{ if(raw) localStorage.setItem(LS_KEY+".corrupt-"+Date.now(), raw); }catch(e2){} setTimeout(function(){ toast("⚠ Purana hisab kharab mila — backup me save karke naya hisab shuru kiya"); }, 300); } } state=seed(); persist(); }
+/* Save/import hue hisab me adj/checks ghayab ho sakte hain (purana backup);
+   bina inke month screen par getAdj crash karega — khali object bhar do. */
+function normalizeState(s){
+  if(!s.adj || typeof s.adj!=="object" || Array.isArray(s.adj)) s.adj={};
+  if(!s.checks || typeof s.checks!=="object" || Array.isArray(s.checks)) s.checks={};
+  return s;
+}
+function load(){ if(storageOK){ try{ var raw=localStorage.getItem(LS_KEY); if(raw){ var parsed=JSON.parse(raw); if(!validBackup(parsed)) throw new Error("bad shape"); state=normalizeState(parsed); return; } }catch(e){ /* kharab save hua hisab: seed se overwrite karne se pehle uska backup rakho, taaki purana hisab chupchaap na mite */ try{ if(raw) localStorage.setItem(LS_KEY+".corrupt-"+Date.now(), raw); }catch(e2){} setTimeout(function(){ toast("⚠ Purana hisab kharab mila — backup me save karke naya hisab shuru kiya"); }, 300); } } state=seed(); persist(); }
 function persist(){ if(!storageOK) return; try{ localStorage.setItem(LS_KEY,JSON.stringify(state)); }catch(e){} }
 function findCust(id){ for(var i=0;i<state.customers.length;i++) if(state.customers[i].id===id) return state.customers[i]; return null; }
 function activeCusts(){ return state.customers.filter(function(c){ return c.active; }); }
@@ -687,8 +694,8 @@ function validBackup(s){
   if(!s || typeof s!=="object" || Array.isArray(s)) return false;
   if(!Array.isArray(s.customers)) return false;
   if(!s.entries || typeof s.entries!=="object" || Array.isArray(s.entries)) return false;
-  if(s.adj!==undefined && (typeof s.adj!=="object" || Array.isArray(s.adj))) return false;
-  if(s.checks!==undefined && (typeof s.checks!=="object" || Array.isArray(s.checks))) return false;
+  if(s.adj!==undefined && (!s.adj || typeof s.adj!=="object" || Array.isArray(s.adj))) return false;
+  if(s.checks!==undefined && (!s.checks || typeof s.checks!=="object" || Array.isArray(s.checks))) return false;
   for(var i=0;i<s.customers.length;i++){
     var c=s.customers[i];
     if(!c || typeof c.id!=="string" || !c.id || typeof c.name!=="string" || !c.name) return false;
@@ -712,7 +719,7 @@ function importFromText(){
   var txt=document.getElementById("backupBox").value.trim();
   if(!txt){ toast("⚠ Pehle backup wala text is dabbe me chipkao"); return; }
   try{ var s=JSON.parse(txt); if(!validBackup(s)) throw new Error("bad");
-    state=s; persist(); go("customers"); toast("✔ Text se hisab wapas aa gaya");
+    state=normalizeState(s); persist(); go("customers"); toast("✔ Text se hisab wapas aa gaya");
   }catch(e){ toast("⚠ Ye sahi backup text nahi lagta"); }
 }
 function importData(inp){
@@ -720,7 +727,7 @@ function importData(inp){
   var rd=new FileReader();
   rd.onload=function(){
     try{ var s=JSON.parse(rd.result); if(!validBackup(s)) throw new Error("bad");
-      state=s; persist(); go("customers"); toast("✔ Backup se hisab wapas aa gaya");
+      state=normalizeState(s); persist(); go("customers"); toast("✔ Backup se hisab wapas aa gaya");
     }catch(e){ toast("⚠ Ye file sahi backup nahi lagti"); }
   };
   rd.readAsText(f); inp.value="";
